@@ -21,25 +21,28 @@ spl_autoload_register(static function (string $class) use ($lib): void {
 });
 
 $cases = [
-    TraceEdge::class => [80, 'unlimited', null],
-    LocateEdgeInfo::class => [80, 'unlimited', null, 0],
+    TraceEdge::class => [
+        ['{"speed_limit":80}', 80],
+        ['{"speed_limit":"unlimited"}', 'unlimited'],
+        ['{}', null],
+    ],
+    LocateEdgeInfo::class => [
+        ['{"way_id":1,"shape":"??","speed_limit":80}', 80],
+        ['{"way_id":1,"shape":"??","speed_limit":"unlimited"}', 'unlimited'],
+        ['{"way_id":1,"shape":"??"}', null],
+        ['{"way_id":1,"shape":"??","speed_limit":0}', 0],
+    ],
 ];
 $failed = false;
-foreach ($cases as $model => $limits) {
+foreach ($cases as $model => $fixtures) {
     if (!class_exists($model) || !array_key_exists('speed_limit', $model::openAPITypes())) {
         fwrite(STDERR, "Generated SDK is missing the speed_limit property on $model\n");
         exit(2);
     }
 
-    foreach ($limits as $limit) {
-        $payload = $model === LocateEdgeInfo::class ? ['way_id' => 1, 'shape' => ''] : [];
-        if ($limit !== null) {
-            $payload['speed_limit'] = $limit;
-        }
-        $label = $model . ' / ' . ($limit === null ? 'omitted' : json_encode($limit));
-
+    foreach ($fixtures as [$json, $limit]) {
+        $label = $model . ' / ' . $json;
         try {
-            $json = json_encode((object) $payload, JSON_THROW_ON_ERROR);
             $edge = ObjectSerializer::deserialize(json_decode($json, false, 512, JSON_THROW_ON_ERROR), $model);
             $actual = $edge->getSpeedLimit();
             $encoded = json_decode(json_encode($edge, JSON_THROW_ON_ERROR), false, 512, JSON_THROW_ON_ERROR);
