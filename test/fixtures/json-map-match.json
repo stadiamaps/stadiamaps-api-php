@@ -1,0 +1,53 @@
+{
+  "trip": {
+    "locations": [
+      {
+        "type": "break",
+        "lat": 59.437,
+        "lon": 24.744,
+        "original_index": 0
+      },
+      {
+        "type": "break",
+        "lat": 59.438,
+        "lon": 24.748,
+        "original_index": 1
+      }
+    ],
+    "legs": [
+      {
+        "summary": {
+          "has_time_restrictions": false,
+          "has_toll": false,
+          "has_highway": false,
+          "has_ferry": false,
+          "min_lat": 59.436744,
+          "min_lon": 24.743996,
+          "max_lat": 59.438049,
+          "max_lon": 24.747818,
+          "time": 133.81,
+          "length": 0.315,
+          "cost": 202.175
+        },
+        "shape": "c|vjpBwbgen@}@wRo@qWjAs@t@c@TyDDmBL{A|@uJfE}b@q@}D`Gih@_HiCuHoHuDoD{@y@yGsIaOwRuH_JgIiJoI_J"
+      }
+    ],
+    "summary": {
+      "has_time_restrictions": true,
+      "has_toll": false,
+      "has_highway": false,
+      "has_ferry": false,
+      "min_lat": 59.436744,
+      "min_lon": 24.743996,
+      "max_lat": 59.438049,
+      "max_lon": 24.747818,
+      "time": 133.81,
+      "length": 0.315,
+      "cost": 202.175
+    },
+    "status_message": "Found route between points",
+    "status": 0,
+    "units": "kilometers",
+    "language": "en-US"
+  }
+}

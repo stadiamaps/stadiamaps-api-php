@@ -14,9 +14,20 @@ openapi-generator generate -i "${OPENAPI_SPEC:-https://api.stadiamaps.com/openap
   --type-mappings speedLimit=mixed \
   --schema-mappings speedLimit=mixed \
   --global-property apiDocs=false,modelTests=false,modelDocs=false
-
-php test/Generator/speed-limit.php .
 ```
+
+Run these checks on fresh output before editing the generated models.
+Install dependencies with `composer install` if needed. Neither check
+requires an API key.
+
+```shell
+php test/Generator/speed-limit.php .
+vendor/bin/phpunit --testsuite unit
+```
+
+If a check fails, compare the failure with the [current workarounds](#current-workarounds).
+Apply only the fixes still needed for this spec and generator version,
+then rerun both checks. Investigate any remaining failures before shipping.
 
 ### Current workarounds
 
@@ -47,6 +58,34 @@ models must return and reserialize the original scalar with its JSON type
 intact. Omitted limits must return `null` and stay omitted. Keep the
 regression test and rerun it on the regenerated SDK.
 
+#### Object union validation
+
+OpenAPI Generator 7.28.0 combines the fields of object `oneOf` variants into
+one PHP model and requires the fields of every variant in `valid()`.
+For example, it reports a missing `trip` for an OSRM map match with
+`code`, `tracepoints`, and `matchings`. It also requires `type` and
+`geometry` when a linear cost factor supplies an encoded `shape`.
+[PHP generator feature support](https://openapi-generator.tech/docs/generators/php/#schema-support-feature)
+
+If the [routing model tests](test/Unit/RoutingModelsTest.php) fail because
+the generator requires every variant, replace the unconditional required-field
+checks in `listInvalidProperties()` with a check for exactly one complete
+variant. A variant is complete when all its required fields are non-null.
+Empty arrays count as present.
+
+| Model | First variant | Second variant |
+| --- | --- | --- |
+| `MapMatch200Response` | `trip` | `code`, `tracepoints`, and `matchings` |
+| `LinearCostFactorsInner` | `shape` | `type` and `geometry` |
+
+Use `isset()` on each group of container entries. Report a validation error
+if both groups are complete or neither is complete. Preserve the generated
+enum and range checks, including the lower bound on `factor`.
+
+**Removal criteria.** Retire this workaround when fresh generator output
+passes both object union tests without edits. Keep the tests to catch
+regressions.
+
 ### Upgrading the generator
 
 Before regenerating the SDK or upgrading the generator, use the CLI JAR
@@ -64,11 +103,6 @@ meets the test criteria for removal. Exit status `1` reports failing cases.
 Use the second command to verify the workaround with the same CLI JAR and
 local `OPENAPI_SPEC` snapshot. Exit status `2` indicates a setup or generation
 problem. Record the version and results here when rechecking.
-
-On 2026-12-16, stock generation on 7.21.0 and 7.28.0 failed all five
-present-value cases and passed both omission cases. Both versions passed all
-seven cases with the mappings and the published spec.
-[OpenAPI Generator 7.28.0](https://github.com/OpenAPITools/openapi-generator/releases/tag/v7.28.0)
 
 ## Tests
 

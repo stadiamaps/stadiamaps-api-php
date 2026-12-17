@@ -17,7 +17,7 @@ To install the bindings via [Composer](https://getcomposer.org/), add something 
 ```json
 {
   "require": {
-    "stadiamaps/stadiamaps-api-php": "5.*"
+    "stadiamaps/api": "^6.0"
   }
 }
 ```
